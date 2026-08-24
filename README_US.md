@@ -1,40 +1,49 @@
 # ecs-gangway
 
-Interactive shell script to jump into containers running on Amazon ECS Exec by selecting cluster, service, task, and container step by step.
+A CLI tool (written in Go) to interactively jump into containers running on Amazon ECS Exec by selecting cluster, service, task, and container step by step.
 
-Typing `aws ecs execute-command` manually every time is tedious. This script removes the ARN lookup overhead and lets you connect by choosing from interactive options. It also includes a production safety guard that requires explicit confirmation.
+Typing `aws ecs execute-command` manually every time is tedious. This tool removes the ARN lookup overhead and lets you connect by choosing from interactive options. It also includes a production safety guard that requires explicit confirmation.
 
 ## Features
 
-- Interactive selection for cluster, service, task, and container with `select` (auto-select when there is only one candidate)
+- Interactive selection for cluster, service, task, and container via a [bubbletea](https://github.com/charmbracelet/bubbletea)-powered UI (arrow-key navigation + incremental filtering; auto-selects when there is only one candidate)
+- [lipgloss](https://github.com/charmbracelet/lipgloss)-based coloring — a red border for production targets, cyan for everything else, so risk level is visible at a glance
 - Optional environment keyword filtering for cluster/service names (`prod`, `stg`, etc.)
-- Production guardrail: if target names include `prd`/`prod`, connection is blocked unless you type `yes`
+- Production guardrail: if target names include `prd`/`prod`, connection is blocked unless you type `yes` exactly
 - Fallback shell support: tries `bash`, falls back to `sh`
 - Supports multiple AWS profiles and regions
 - UI language support in Japanese and English (`ja`/`en`)
 
 ## Prerequisites
 
-- [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+- [Go 1.25+](https://go.dev/dl/) (to build from source)
+- [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (used to run `ecs execute-command`)
 - [Session Manager Plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)
 - [ECS Exec enabled in your ECS task definition](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-exec.html)
-- IAM permissions for the caller (including `ecs:ExecuteCommand`)
+- IAM permissions for the caller: `ecs:ExecuteCommand`, plus `ecs:List*` / `ecs:DescribeTasks` (cluster/service/task listing is done directly via the AWS SDK for Go v2)
 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-account>/ecs-gangway.git
+git clone https://github.com/st-man-hori/ecs-gangway.git
 cd ecs-gangway
-chmod +x ecs-gangway.sh
+make build
+# => ./bin/ecs-gangway
+```
+
+To install into `$GOPATH/bin` instead:
+
+```bash
+go install ./cmd/ecs-gangway
 ```
 
 ## Usage
 
 ```bash
-./ecs-gangway.sh [ENV] [REGION] [PROFILE] [LANG]
+./bin/ecs-gangway [ENV] [REGION] [PROFILE] [LANG]
 
 # or (recommended)
-./ecs-gangway.sh [--env ENV] [--region REGION] [--profile PROFILE] [--lang LANG]
+./bin/ecs-gangway [--env ENV] [--region REGION] [--profile PROFILE] [--lang LANG]
 ```
 
 | Argument | Required | Description |
@@ -48,29 +57,37 @@ chmod +x ecs-gangway.sh
 
 ```bash
 # Choose interactively from all clusters
-./ecs-gangway.sh
+./bin/ecs-gangway
 
 # Filter cluster/service names containing "stg"
-./ecs-gangway.sh stg
+./bin/ecs-gangway stg
 
 # Specify region and profile
-./ecs-gangway.sh prod us-east-1 my-profile
+./bin/ecs-gangway prod us-east-1 my-profile
 
 # Force English UI
-./ecs-gangway.sh prod us-east-1 my-profile en
+./bin/ecs-gangway prod us-east-1 my-profile en
 
 # Specify language only (others stay interactive/default)
-./ecs-gangway.sh --lang en
+./bin/ecs-gangway --lang en
 
 # Full option style
-./ecs-gangway.sh --env prod --region us-east-1 --profile my-profile --lang en
+./bin/ecs-gangway --env prod --region us-east-1 --profile my-profile --lang en
 ```
 
-If only one candidate exists in a step (cluster, service, task, container), it is auto-selected. Selection is required only when there are multiple candidates.
+If only one candidate exists in a step (cluster, service, task, container), it is auto-selected. The interactive picker only opens when there are multiple candidates. Inside the picker: `/` to filter, `↑`/`↓` (or `j`/`k`) to move, `Enter` to select, `Esc`/`q`/`Ctrl+C` to cancel.
 
 ## Production Connection Safety
 
-If the cluster or service name includes `prd` or `prod`, a confirmation prompt appears before connection. The script proceeds only when you type `yes`.
+If the cluster or service name includes `prd` or `prod`, a confirmation prompt appears before connection. It proceeds only when you type `yes` exactly.
+
+## Development
+
+```bash
+make build   # build ./bin/ecs-gangway
+make test    # go test ./...
+make fmt     # gofmt check
+```
 
 ## License
 
