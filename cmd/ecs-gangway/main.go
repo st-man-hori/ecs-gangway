@@ -19,6 +19,10 @@ import (
 	"github.com/st-man-hori/ecs-gangway/internal/ui"
 )
 
+// version is set via -ldflags at release build time (see .goreleaser.yaml);
+// it stays "dev" for local `go build`/`go run`.
+var version = "dev"
+
 func main() {
 	os.Exit(run())
 }
@@ -27,6 +31,10 @@ func run() int {
 	cfg, err := cliconfig.Parse(os.Args[1:])
 	if errors.Is(err, cliconfig.HelpRequested) {
 		fmt.Print(cliconfig.Usage)
+		return 0
+	}
+	if errors.Is(err, cliconfig.VersionRequested) {
+		fmt.Println("ecs-gangway " + version)
 		return 0
 	}
 	if err != nil {

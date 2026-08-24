@@ -69,6 +69,15 @@ func TestParseHelp(t *testing.T) {
 	}
 }
 
+func TestParseVersion(t *testing.T) {
+	if _, err := Parse([]string{"-v"}); err != VersionRequested {
+		t.Fatalf("got %v, want VersionRequested", err)
+	}
+	if _, err := Parse([]string{"--version"}); err != VersionRequested {
+		t.Fatalf("got %v, want VersionRequested", err)
+	}
+}
+
 func TestParseDoubleDashPassesThroughPositionals(t *testing.T) {
 	cfg, err := Parse([]string{"--", "-prod", "us-east-1"})
 	if err != nil {

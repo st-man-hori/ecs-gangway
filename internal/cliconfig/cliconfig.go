@@ -19,6 +19,7 @@ Options:
   -p, --profile PROFILE AWS CLI profile name
   -l, --lang LANG       UI language: ja or en
   -h, --help            Show this help
+  -v, --version         Show version
 `
 
 // Config holds the resolved CLI options.
@@ -32,6 +33,10 @@ type Config struct {
 // HelpRequested is returned by Parse when -h/--help was given; it is not an
 // error, just a signal to print Usage and exit 0.
 var HelpRequested = fmt.Errorf("help requested")
+
+// VersionRequested is returned by Parse when -v/--version was given; it is
+// not an error, just a signal to print the version and exit 0.
+var VersionRequested = fmt.Errorf("version requested")
 
 // Parse interprets args (typically os.Args[1:]).
 func Parse(args []string) (Config, error) {
@@ -76,6 +81,8 @@ func Parse(args []string) (Config, error) {
 			cfg.Lang, i = v, ni
 		case "-h", "--help":
 			return Config{}, HelpRequested
+		case "-v", "--version":
+			return Config{}, VersionRequested
 		case "--":
 			positional = append(positional, args[i+1:]...)
 			i = len(args)
