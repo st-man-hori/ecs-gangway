@@ -1,0 +1,72 @@
+version: 2
+
+# Without this, re-running the release workflow for a tag that already
+# published (e.g. retrying after an unrelated step like homebrew_casks
+# failed) errors on every asset with "422 already_exists" instead of just
+# overwriting them.
+release:
+  replace_existing_artifacts: true
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: ecs-gangway
+    main: ./cmd/ecs-gangway
+    binary: ecs-gangway
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: ecs-gangway
+    name_template: >-
+      {{ .ProjectName }}_{{ .Os }}_{{ .Arch }}
+    formats: [tar.gz]
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ .Tag }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+# Requires a separate st-man-hori/homebrew-tap repo (public — `brew tap`
+# expects unauthenticated git access) and a HOMEBREW_TAP_GITHUB_TOKEN
+# secret (PAT with repo access to that tap) in this repo's Actions
+# settings. Until both exist, `goreleaser release` will fail on this step
+# — drop it or fix the repo name if that's not ready yet.
+#
+# Deliberately a generic "tap" repo, not "homebrew-ecs-gangway": it can
+# hold future tools too instead of needing one repo per project (see
+# st-man-hori/sshm, which publishes into the same tap).
+#
+# Uses homebrew_casks (not the older brews formula generator): Homebrew is
+# phasing out binary-only formulae in favor of casks, and goreleaser flags
+# brews as deprecated for that case.
+homebrew_casks:
+  - name: ecs-gangway
+    repository:
+      owner: st-man-hori
+      name: homebrew-tap
+      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    homepage: "https://github.com/st-man-hori/ecs-gangway"
+    description: "Interactively pick an ECS cluster/service/task/container and open an ECS Exec shell into it"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
