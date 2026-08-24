@@ -1,0 +1,4 @@
+/bin/
+/ecs-gangway
+*.test
+/dist
