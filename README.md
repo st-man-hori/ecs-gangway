@@ -26,6 +26,14 @@ ECS Execで動いているコンテナに、クラスター/サービス/タス�
 
 ## インストール
 
+### Homebrew（macOS/Linux、Goツールチェイン不要）
+
+```bash
+brew install st-man-hori/tap/ecs-gangway
+```
+
+### ソースから
+
 ```bash
 git clone https://github.com/st-man-hori/ecs-gangway.git
 cd ecs-gangway
@@ -41,11 +49,13 @@ go install ./cmd/ecs-gangway
 
 ## 使い方
 
+以下は `ecs-gangway` がPATHにある前提です（ソースからビルドした場合は `./bin/ecs-gangway` に読み替えてください）。
+
 ```bash
-./bin/ecs-gangway [ENV] [REGION] [PROFILE] [LANG]
+ecs-gangway [ENV] [REGION] [PROFILE] [LANG]
 
 # or (recommended)
-./bin/ecs-gangway [--env ENV] [--region REGION] [--profile PROFILE] [--lang LANG]
+ecs-gangway [--env ENV] [--region REGION] [--profile PROFILE] [--lang LANG]
 ```
 
 | 引数    | 必須 | 説明                                                              |
@@ -59,22 +69,22 @@ go install ./cmd/ecs-gangway
 
 ```bash
 # 全クラスターから対話的に選ぶ
-./bin/ecs-gangway
+ecs-gangway
 
 # "stg" を含むクラスター/サービスに絞り込む
-./bin/ecs-gangway stg
+ecs-gangway stg
 
 # リージョンとプロファイルを指定
-./bin/ecs-gangway prod us-east-1 my-profile
+ecs-gangway prod us-east-1 my-profile
 
 # UI表示を英語に固定
-./bin/ecs-gangway prod us-east-1 my-profile en
+ecs-gangway prod us-east-1 my-profile en
 
 # LANGだけ指定して英語UIで開始（他は対話選択/デフォルト）
-./bin/ecs-gangway --lang en
+ecs-gangway --lang en
 
 # オプション形式で明示指定
-./bin/ecs-gangway --env prod --region us-east-1 --profile my-profile --lang en
+ecs-gangway --env prod --region us-east-1 --profile my-profile --lang en
 ```
 
 候補が1つしかないステップ（クラスター・サービス・タスク・コンテナ）は自動で決定され、複数ある場合のみ選択UIが起動します。選択UI内では `/` で絞り込み、`↑`/`↓`（または `j`/`k`）で移動、`Enter` で決定、`Esc`/`q`/`Ctrl+C` でキャンセルできます。

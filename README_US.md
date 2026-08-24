@@ -24,6 +24,14 @@ Typing `aws ecs execute-command` manually every time is tedious. This tool remov
 
 ## Installation
 
+### Homebrew (macOS/Linux, no Go toolchain needed)
+
+```bash
+brew install st-man-hori/tap/ecs-gangway
+```
+
+### From source
+
 ```bash
 git clone https://github.com/st-man-hori/ecs-gangway.git
 cd ecs-gangway
@@ -39,11 +47,13 @@ go install ./cmd/ecs-gangway
 
 ## Usage
 
+The examples below assume `ecs-gangway` is on your PATH (use `./bin/ecs-gangway` if you built from source).
+
 ```bash
-./bin/ecs-gangway [ENV] [REGION] [PROFILE] [LANG]
+ecs-gangway [ENV] [REGION] [PROFILE] [LANG]
 
 # or (recommended)
-./bin/ecs-gangway [--env ENV] [--region REGION] [--profile PROFILE] [--lang LANG]
+ecs-gangway [--env ENV] [--region REGION] [--profile PROFILE] [--lang LANG]
 ```
 
 | Argument | Required | Description |
@@ -57,22 +67,22 @@ go install ./cmd/ecs-gangway
 
 ```bash
 # Choose interactively from all clusters
-./bin/ecs-gangway
+ecs-gangway
 
 # Filter cluster/service names containing "stg"
-./bin/ecs-gangway stg
+ecs-gangway stg
 
 # Specify region and profile
-./bin/ecs-gangway prod us-east-1 my-profile
+ecs-gangway prod us-east-1 my-profile
 
 # Force English UI
-./bin/ecs-gangway prod us-east-1 my-profile en
+ecs-gangway prod us-east-1 my-profile en
 
 # Specify language only (others stay interactive/default)
-./bin/ecs-gangway --lang en
+ecs-gangway --lang en
 
 # Full option style
-./bin/ecs-gangway --env prod --region us-east-1 --profile my-profile --lang en
+ecs-gangway --env prod --region us-east-1 --profile my-profile --lang en
 ```
 
 If only one candidate exists in a step (cluster, service, task, container), it is auto-selected. The interactive picker only opens when there are multiple candidates. Inside the picker: `/` to filter, `↑`/`↓` (or `j`/`k`) to move, `Enter` to select, `Esc`/`q`/`Ctrl+C` to cancel.
